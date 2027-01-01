@@ -32,16 +32,15 @@ jobs:
           set -e
           SDK=$HOME/sdk/iPhoneOS16.5.sdk
           IMG=third_party/imgui
+          mkdir -p obj
           clang++ -target arm64-apple-ios15.0 -isysroot "$SDK" -std=c++17 -fobjc-arc \
             -Isrc -I../offsets -I"$IMG" -I"$IMG/backends" \
-            src/VTRenderer.mm src/cheat/esp.mm src/cheat/game.mm \
+            src/VTRenderer.mm src/cheat/esp.mm src/cheat/game.mm src/cheat/VTUnity.mm \
+            src/cheat/pulsar/unity_api/unity.mm src/cheat/pulsar/helpers/pid.mm \
+            src/cheat/pulsar/helpers/KernelProcessBackend.mm src/cheat/pulsar/drawing_view/LibraryProbe.mm \
             "$IMG/imgui.cpp" "$IMG/imgui_draw.cpp" "$IMG/imgui_tables.cpp" "$IMG/imgui_widgets.cpp" \
             "$IMG/backends/imgui_impl_metal.mm" \
-            -framework UIKit -framework Foundation -framework Metal -framework MetalKit \
-            -framework QuartzCore -framework CoreGraphics \
-            -fuse-ld=lld -Wl,-undefined,dynamic_lookup \
             -c
-          mkdir -p obj
           mv *.o obj/ 2>/dev/null || true
           clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc \
             -Isrc -I../offsets -I"$IMG" -I"$IMG/backends" \
