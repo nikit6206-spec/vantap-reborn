@@ -7,27 +7,40 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Dear ImGui
+      - name: Toolchain
         run: |
-          git clone --depth 1 --branch v1.90.4 https://github.com/ocornut/imgui layout/third_party/imgui
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm zip xz-utils
+
+      - name: iOS SDK
+        run: |
+          mkdir -p $HOME/sdk
+          curl -sSL -o /tmp/sdk.tar.xz https://github.com/theos/sdks/releases/download/master-d9004f4/iPhoneOS16.5.sdk.tar.xz
+          tar -xJf /tmp/sdk.tar.xz -C $HOME/sdk
+          ls $HOME/sdk
+
+      - name: Dear ImGui 1.90.4
+        run: git clone --depth 1 --branch v1.90.4 https://github.com/ocornut/imgui layout/third_party/imgui
 
       - name: Compile (arm64, unsigned)
         working-directory: layout
         run: |
           set -e
+          SDK=$HOME/sdk/iPhoneOS16.5.sdk
           IMG=third_party/imgui
-          xcrun --sdk iphoneos clang++ -std=c++17 -arch arm64 -miphoneos-version-min=15.0 -fobjc-arc \
-            -Isrc -I$IMG -I$IMG/backends \
+          clang++ -target arm64-apple-ios15.0-iphoneos -isysroot "$SDK" -std=c++17 -fobjc-arc \
+            -Isrc -I"$IMG" -I"$IMG/backends" \
             src/main.m src/VTAppDelegate.m src/VTMenuPanel.m src/VTConfig.m \
-            src/VTRenderer.mm src/cheat/esp.mm \
-            $IMG/imgui.cpp $IMG/imgui_draw.cpp $IMG/imgui_tables.cpp $IMG/imgui_widgets.cpp \
-            $IMG/backends/imgui_impl_metal.mm \
+            src/VTRenderer.mm src/cheat/esp.mm src/cheat/game.mm \
+            "$IMG/imgui.cpp" "$IMG/imgui_draw.cpp" "$IMG/imgui_tables.cpp" "$IMG/imgui_widgets.cpp" \
+            "$IMG/backends/imgui_impl_metal.mm" \
             -framework UIKit -framework Foundation -framework Metal -framework MetalKit \
             -framework QuartzCore -framework CoreGraphics \
+            -fuse-ld=lld -Wl,-undefined,dynamic_lookup \
             -o VanTapReborn
 
       - name: Package .tipa
