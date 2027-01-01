@@ -1,0 +1,72 @@
+Axlebolt.Standoff2.Services.Settings.Controls.Models.ControlsLayoutSettings
+    rbf                          AimControlSettings 0x20
+    cmc                          AimZoneSettings    0x28
+    nwz                          AmmoControlSettings 0x30
+    lkx                          ShootControlSettings 0xA0
+    wvu                          ShootInShiftControlSettings 0xA8
+    igr                          ShootZoneControlSettings 0xB0
+    qni                          WeaponBuyControlSettings 0xC8
+    byf                          WeaponSelectControlSettings 0xD0
+Axlebolt.Standoff2.Services.Settings.Controls.Legacy.LayoutControlSettings
+    string                       Name               0x10
+    LayoutControlSettings.Element WeaponInfoView     0x28
+    LayoutControlSettings.Element AimingArea         0x48
+    LayoutControlSettings.Element ShootZone          0x58
+    LayoutControlSettings.Element AmmoView           0x68
+    gwj                          ShootingMode       0x8C
+    lyu                          AimButtonMode      0x98
+Axlebolt.Standoff.Gameplay.Features.Weaponry.Data.WeaponContext
+    NetObjectId                  Shooter            0x8
+    byte                         Team               0x10
+    RecoilContext                RecoilContext      0x48
+    State<WeaponState>           WeaponState        0x58
+    State<yao>                   AimState           0x64
+    RecoilState                  RecoilState        0x70
+Axlebolt.Standoff.UI.HUD.MVP.WeaponPickupNotification.Data.WeaponPickupAnimationConfiguration
+    Vector3                      TransformInitialPosition 0x30
+    float                        TransformYPosition 0x3C
+    float                        TransformYPositionDuration 0x40
+    float                        TransformYPositionPlacingDuration 0x44
+Axlebolt.Standoff.UI.HUD.MVP.TeamGameStats.Base.Model.TeamPlayerInfo
+    bool                         IsLocal            0x5
+    byte                         Team               0x6
+    bool                         IsTeammate         0x7
+    bool                         IsTeamLeader       0x8
+Axlebolt.Standoff.UI.HUD.MVP.GameStatistics.PlayerStatisticData
+    byte                         Team               0x8
+    bool                         IsLocalPlayer      0x9
+    bool                         IsDead             0x10
+    string                       Name               0x18
+Axlebolt.Standoff.Inventory.Gun.RecoilParameters
+    AnimationCurve               recoilAccelerationCurve 0x28
+    float                        cameraDeviationCoeff 0x48
+    float                        recoilAccelDuration 0x50
+    float                        recoilAccelStep    0x54
+ZXing.QrCode.Internal.MatrixUtil
+    int[][]                      POSITION_DETECTION_PATTERN 0x0
+    int[][]                      POSITION_ADJUSTMENT_PATTERN 0x8
+    int[][]                      POSITION_ADJUSTMENT_PATTERN_COORDINATE_TABLE 0x10
+Axlebolt.Standoff.UI.HUD.MVP.SpectatorHud.SpectatePlayerInfo.Model.SpectatePlayerGeneralInfo
+    string                       Name               0x8
+    byte                         Team               0x10
+    ushort                       Hp                 0x12
+Axlebolt.Standoff.UI.HUD.MVP.Settings.ControlsUiPositions
+    LayoutSetting                ShootInShiftButton 0x20
+    LayoutSetting                AimButton          0x28
+    LayoutSetting                WeaponSelect       0x70
+Axlebolt.Standoff.Settings.Controls.Model.ControlsSettings
+    float                        AimSmoothing       0x1C
+    pic                          ShootingMode       0x28
+    vqo                          AimButtonMode      0x44
+Axlebolt.Standoff.Gameplay.Features.Weaponry.Data.NavigationContext
+    float                        Speed              0x4
+    Vector3                      Position           0x8
+    Vector3                      Velocity           0x14
+Axlebolt.Standoff.Gameplay.Effects.HitCast.HitCastEmitParams
+    byte                         AmmoConsumption    0x2C
+    WeaponId                     WeaponId           0x2D
+    bool                         ShooterVisible     0x34
+Axlebolt.Standoff.Gameplay.Components.Physic.PhysicParameters
+    Vector3                      Position           0x0
+    Quaternion                   Rotation           0xC
+    Vector3                      Velocity           0x20

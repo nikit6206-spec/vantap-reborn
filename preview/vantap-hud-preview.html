@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VanTap Reborn — HUD preview</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:rgba(18,20,24,.92); --panel2:rgba(28,31,37,.95);
+    --line:rgba(255,255,255,.08); --txt:#e8ecf1; --dim:#8b94a0;
+    --accent:#22d3a6; --accent2:#16a37f; --danger:#ff5c7a;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(1200px 800px at 50% 0,#1b2430 0%,#08090c 70%);
+       font-family:var(--mono);color:var(--txt);display:flex;align-items:center;justify-content:center}
+  .stage{position:relative;width:430px;height:860px;border-radius:44px;overflow:hidden;
+         background:linear-gradient(180deg,#2a2f3a 0%,#141821 60%,#0b0e13 100%);
+         box-shadow:0 0 0 10px #0a0c10,0 0 0 12px #1e242c,0 40px 120px rgba(0,0,0,.8)}
+  .scene{position:absolute;inset:0;background:
+      radial-gradient(600px 300px at 30% 20%,rgba(120,180,255,.16),transparent 60%),
+      linear-gradient(180deg,#0f141c 0%,#171d27 48%,#0d1016 100%)}
+  .scene:after{content:"";position:absolute;inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+      background-size:36px 36px;opacity:.5}
+  .crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);
+             border:1px solid rgba(255,255,255,.35);border-radius:50%}
+  /* ESP sample */
+  .esp{position:absolute;border:1px solid var(--accent);border-radius:2px;font-size:10px;line-height:1.15}
+  .esp span{position:absolute;top:-14px;left:0;white-space:nowrap;color:var(--accent);
+            text-shadow:0 0 4px rgba(0,0,0,.9)}
+  .esp i{position:absolute;left:-1px;bottom:100%;width:100%;height:2px;background:var(--accent);
+         transform-origin:left bottom;display:block}
+  .esp.a{left:104px;top:250px;width:34px;height:76px}
+  .esp.b{left:268px;top:236px;width:30px;height:66px;border-color:#ff5c7a}
+  .esp.b span{color:#ff5c7a}
+  .esp.b i{background:#ff5c7a}
+  /* HUD menu */
+  .hud{position:absolute;left:22px;top:120px;width:278px;background:var(--panel);
+       border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(18px);
+       box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;user-select:none}
+  .hud-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);
+            cursor:grab;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .title{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  .ver{margin-left:auto;font-size:10px;color:var(--dim)}
+  .tabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tab{font-size:11px;padding:6px 10px;border-radius:9px;color:var(--dim);background:rgba(255,255,255,.04);
+       white-space:nowrap;cursor:pointer;border:1px solid transparent}
+  .tab.on{color:#04140f;background:var(--accent);font-weight:700}
+  .body{padding:6px 10px 10px;max-height:392px;overflow:auto}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .row:last-child{border-bottom:0}
+  .row .name{font-size:12px;flex:1}
+  .sw{width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.12);position:relative;
+      cursor:pointer;transition:background .15s}
+  .sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+            background:#cfd6de;transition:transform .15s}
+  .sw.on{background:var(--accent2)}
+  .sw.on:after{transform:translateX(16px);background:#eafff8}
+  .slider{width:100%}
+  .slider .val{font-size:10px;color:var(--dim);margin-bottom:3px;display:flex;justify-content:space-between}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;
+      background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(255,255,255,.14) var(--p,50%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+      background:#eafff8;box-shadow:0 0 0 2px var(--accent2)}
+  .foot{padding:8px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:10px;
+        display:flex;justify-content:space-between}
+  .fab{position:absolute;left:22px;top:74px;display:flex;align-items:center;gap:8px;font-size:11px;
+       color:var(--accent);border:1px solid rgba(34,211,166,.35);border-radius:10px;padding:6px 10px;
+       background:rgba(34,211,166,.08)}
+  .watermark{position:absolute;right:16px;top:18px;font-size:11px;color:rgba(255,255,255,.75);
+             text-align:right;line-height:1.5;text-shadow:0 0 6px #000}
+  .watermark b{color:var(--accent)}
+  .hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;color:#6b7684}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="scene"></div>
+  <div class="crosshair"></div>
+
+  <div class="esp a"><span style="position:absolute;top:-46px;left:0;font-size:10px">Player_01 · 42m</span><i style="height:2px"></i></div>
+  <div class="esp b"><span style="position:absolute;top:-46px;left:0;font-size:10px">Player_02 · 37m</span><i></i></div>
+
+  <div class="watermark"><b>VanTap</b> 6.9<br>fps 120 · 16 ms</div>
+
+  <div class="fab">☰ menu</div>
+
+  <div class="hud" id="hud">
+    <div class="hud-head" id="drag">
+      <div class="dot"></div>
+      <div class="title">VanTap</div>
+      <div class="ver">v6.9</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on">Visual</div>
+      <div class="tab">Aimbot</div>
+      <div class="tab">Player</div>
+      <div class="tab">Misc</div>
+    </div>
+    <div class="body">
+      <div class="row"><div class="name">ESP box</div><div class="sw on"></div></div>
+      <div class="row"><div class="name">Health bar</div><div class="sw on"></div></div>
+      <div class="row"><div class="name">Name</div><div class="sw on"></div></div>
+      <div class="row"><div class="name">Distance</div><div class="sw"></div></div>
+      <div class="row"><div class="name">Snaplines</div><div class="sw"></div></div>
+      <div class="row"><div class="name">Bone / skeleton</div><div class="sw on"></div></div>
+      <div class="row" style="display:block">
+        <div class="slider">
+          <div class="val"><span>Line thickness</span><span>1.5</span></div>
+          <input type="range" min="1" max="4" step="0.5" value="1.5" style="--p:25%">
+        </div>
+      </div>
+      <div class="row" style="display:block">
+        <div class="slider">
+          <div class="val"><span>FOV circle</span><span>180</span></div>
+          <input type="range" min="0" max="360" step="10" value="180" style="--p:50%">
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>tap to toggle</span><span>drag header</span></div>
+  </div>
+</div>
+<div class="hint">VanTap Reborn — структура восстановлена из дампа: menuTitle/header/footer, handleTap, menuDragged,
+  Switch:boolean:forTab:, Slider:minimumValue:maximumValue:floatfield:forTab:</div>
+<script>
+  document.querySelectorAll('.sw').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('on')));
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');}));
+  document.querySelectorAll('input[type=range]').forEach(r=>{
+    const set=()=>{r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');
+      r.closest('.slider').querySelector('.val span:last-child').textContent=r.value;};
+    r.addEventListener('input',set);set();});
+  const hud=document.getElementById('hud'),drag=document.getElementById('drag');
+  let sx,sy,ox,oy,on=false;
+  drag.addEventListener('pointerdown',e=>{on=true;ox=parseFloat(hud.style.left)||22;oy=parseFloat(hud.style.top)||120;
+    sx=e.clientX;sy=e.clientY;drag.setPointerCapture(e.pointerId);drag.style.cursor='grabbing'});
+  drag.addEventListener('pointermove',e=>{if(!on)return;
+    hud.style.left=(ox+e.clientX-sx)+'px';hud.style.top=(oy+e.clientY-sy)+'px'});
+  drag.addEventListener('pointerup',()=>{on=false;drag.style.cursor='grab'});
+</script>
+</body>
+</html>

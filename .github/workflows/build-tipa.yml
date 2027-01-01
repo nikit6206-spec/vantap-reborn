@@ -1,0 +1,44 @@
+name: build-tipa
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Dear ImGui
+        run: |
+          git clone --depth 1 --branch v1.90.4 https://github.com/ocornut/imgui layout/third_party/imgui
+
+      - name: Compile (arm64, unsigned)
+        working-directory: layout
+        run: |
+          set -e
+          IMG=third_party/imgui
+          xcrun --sdk iphoneos clang++ -std=c++17 -arch arm64 -miphoneos-version-min=15.0 -fobjc-arc \
+            -Isrc -I$IMG -I$IMG/backends \
+            src/main.m src/VTAppDelegate.m src/VTMenuPanel.m src/VTConfig.m \
+            src/VTRenderer.mm src/cheat/esp.mm \
+            $IMG/imgui.cpp $IMG/imgui_draw.cpp $IMG/imgui_tables.cpp $IMG/imgui_widgets.cpp \
+            $IMG/backends/imgui_impl_metal.mm \
+            -framework UIKit -framework Foundation -framework Metal -framework MetalKit \
+            -framework QuartzCore -framework CoreGraphics \
+            -o VanTapReborn
+
+      - name: Package .tipa
+        run: |
+          set -e
+          mkdir -p out/Payload/VanTapReborn.app
+          cp layout/VanTapReborn out/Payload/VanTapReborn.app/
+          cp layout/Info.plist out/Payload/VanTapReborn.app/
+          cd out && zip -qr ../VanTapReborn.tipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VanTapReborn-tipa
+          path: VanTapReborn.tipa
