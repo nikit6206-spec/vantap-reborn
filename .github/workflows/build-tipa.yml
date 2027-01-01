@@ -32,7 +32,7 @@ jobs:
           set -e
           SDK=$HOME/sdk/iPhoneOS16.5.sdk
           IMG=third_party/imgui
-          clang++ -target arm64-apple-ios15.0-iphoneos -isysroot "$SDK" -std=c++17 -fobjc-arc \
+          clang++ -target arm64-apple-ios15.0 -isysroot "$SDK" -std=c++17 -fobjc-arc \
             -Isrc -I"$IMG" -I"$IMG/backends" \
             src/main.m src/VTAppDelegate.m src/VTMenuPanel.m src/VTConfig.m \
             src/VTRenderer.mm src/cheat/esp.mm src/cheat/game.mm \
