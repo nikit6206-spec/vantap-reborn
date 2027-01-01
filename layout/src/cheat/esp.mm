@@ -1,6 +1,7 @@
 // esp.cpp — ESP overlay: boxes / names / health / distance
 #include "esp.h"
 #include "game.h"
+#include "VTUnity.h"
 #include "VTConfig.h"
 #include "imgui.h"
 #include <vector>
@@ -25,8 +26,10 @@ std::vector<Entity> g_entities;
 void draw(float w, float h) {
     ImDrawList *dl = ImGui::GetBackgroundDrawList();
 
-    if (enabled("Watermark"))
-        dl->AddText(ImVec2(w - 150, 10), IM_COL32(255, 255, 255, 190), "VanTap Reborn 6.9");
+    if (enabled("Watermark")) {
+        dl->AddText(ImVec2(w - 300, 10), IM_COL32(255, 255, 255, 190), "VanTap Reborn 6.9");
+        dl->AddText(ImVec2(w - 300, 26), IM_COL32(139, 148, 160, 190), vt::statusLine());
+    }
 
     if (enabled("FOV circle")) {
         float fov = [VTConfig.shared floatForKey:@"FOV circle"];

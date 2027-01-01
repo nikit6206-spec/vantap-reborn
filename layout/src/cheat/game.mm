@@ -1,5 +1,6 @@
 // game.mm — IL2CPP bindings (stubs until the Standoff 2 classes are mapped)
 #include "game.h"
+#include "VTUnity.h"
 #include <dlfcn.h>
 
 namespace il2c {
@@ -23,10 +24,14 @@ uintptr_t unity_module_base(void) {
 }
 
 void *unity_camera_main() {
-    // Camera_TypeInfo slot from the Pulsar offsets: unity_base + NC_CAM_RVA
-    // -> Il2CppClass* -> static get_main_Injected (unity_base + NC_CAM_GETMAIN_RVA)
-    (void)(unity_module_base() + NC_CAM_RVA);
-    return nullptr;
+    if (!vt::attach()) return nullptr;
+    // Pulsar chain: unity_base + NC_CAM_RVA -> Il2CppClass* of UnityEngine.Camera,
+    // static getter lives at unity_base + NC_CAM_GETMAIN_RVA.
+    static uint64_t camKlass = 0;
+    if (!camKlass) camKlass = vt::klassAt(NC_CAM_RVA);
+    if (!camKlass) return nullptr;
+    (void)(unity_module_base() + NC_CAM_GETMAIN_RVA);
+    return nullptr;   // instance resolution is the next step
 }
 
 bool world_to_screen(const Vec3 &world, Vec3 &screen) {
