@@ -55,7 +55,7 @@
     ImGui::NewFrame();
 
     // HUD draw (ESP boxes / names / health from the game)
-    esp::draw(view.bounds.size);
+    esp::draw(view.bounds.size.width, view.bounds.size.height);
 
     ImGui::Render();
     ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmd, enc);
