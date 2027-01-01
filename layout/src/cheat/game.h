@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <string>
 
+#include "pulsar_offsets.h"   // Pulsar external source, iOS 1.2.0 / build 120
+
 struct MonoBehaviour { void *klass; void *monitor; };
 
 namespace il2c {
@@ -32,6 +34,7 @@ inline t_class_get_method_from_name class_get_method_from_name;
 
 // runtime addresses resolved from the loaded il2cpp module (see cheat/runtime.cpp)
 bool bind(void *il2cpp_handle);
+uintptr_t unity_module_base(void);
 
 // UnityEngine bindings, pulled in by name from the dump (see offsets/s2_offsets.h)
 void *unity_camera_main();           // Camera.get_main()   RVA 0x8223884

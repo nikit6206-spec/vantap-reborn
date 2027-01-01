@@ -13,7 +13,21 @@ bool bind(void *handle) {
     return class_from_name && domain_get;
 }
 
-void *unity_camera_main() { return nullptr; }
+static uintptr_t g_unity_base = 0;
+uintptr_t unity_module_base(void) {
+    if (g_unity_base) return g_unity_base;
+    Dl_info info{};
+    if (dladdr((void *)&world_to_screen, &info) && info.dli_fbase)
+        g_unity_base = (uintptr_t)info.dli_fbase;
+    return g_unity_base;
+}
+
+void *unity_camera_main() {
+    // Camera_TypeInfo slot from the Pulsar offsets: unity_base + NC_CAM_RVA
+    // -> Il2CppClass* -> static get_main_Injected (unity_base + NC_CAM_GETMAIN_RVA)
+    (void)(unity_module_base() + NC_CAM_RVA);
+    return nullptr;
+}
 
 bool world_to_screen(const Vec3 &world, Vec3 &screen) {
     (void)world; (void)screen;
